@@ -11,4 +11,6 @@ Both skills set `disable-model-invocation: true`, so Claude never starts them on
 
 The `skills/` folders are generated from the canonical `refine-idea/` and `implement-refine-idea/` folders at the repository root. Do not edit them here; edit the canonical source and run `python3 tools/sync_host_skills.py`.
 
+`companions/` holds Claude Code setup helpers: `install-gstack-plugin.sh` installs gstack as a toggleable local plugin with no global hooks, and `claude-reviewer-config.yaml` is a reviewer roster that uses Claude models. See [companion skills and reviewer models](../../setup.md#claude-code-companion-skills-and-reviewer-models).
+
 Installation, enable/disable, update, and removal instructions are in the repository [README](../../README.md#claude-code-plugin) and [setup guide](../../setup.md#claude-code-plugin).

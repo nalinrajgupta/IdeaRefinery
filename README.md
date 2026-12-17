@@ -236,7 +236,7 @@ To try a branch before it is merged, add the marketplace with a `#branch` suffix
 
 `$refine-idea` combines an active-session controller with a deterministic Python sidecar. The controller owns dialogue, model roster capture, delegation, and all shared writes. The package under `refine-idea/src/idea_refinery/` owns versioned configuration, schemas, hashes, immutable run objects, coverage, repair checkpoints, readiness, and offline evaluation. It never invokes provider APIs or model CLIs.
 
-The default reviewer roles are CEO `gpt-5.5`, Product `gpt-5.6-terra`, Architect `gpt-5.6-sol`, Eval `gpt-5.6-luna`, and Baseline `gpt-5.4`, with ordered fallbacks and effort rules in [the bundled configuration](refine-idea/defaults/config.yaml). Invocation overrides take precedence over repository config, which takes precedence over bundled defaults.
+The default reviewer roles are CEO `gpt-5.5`, Product `gpt-5.6-terra`, Architect `gpt-5.6-sol`, Eval `gpt-5.6-luna`, and Baseline `gpt-5.4`, with ordered fallbacks and effort rules in [the bundled configuration](refine-idea/defaults/config.yaml). Invocation overrides take precedence over repository config, which takes precedence over bundled defaults. Claude Code sessions cannot select these models; copy [`plugins/idea-refinery/companions/claude-reviewer-config.yaml`](plugins/idea-refinery/companions/claude-reviewer-config.yaml) to the target repository's `.idea-refinery/config.yaml` (see [setup](setup.md#claude-code-companion-skills-and-reviewer-models)).
 
 ### Implementation
 

@@ -19,6 +19,7 @@ IdeaRefinery/
 ├── .agents/skills/implement-refine-idea/ # generated implementation distribution
 ├── .claude-plugin/marketplace.json # Claude Code marketplace listing the plugin
 ├── plugins/idea-refinery/          # Claude Code plugin (manifest + generated skills)
+│   └── companions/                 # gstack plugin installer + Claude reviewer config
 └── .github/workflows/              # deterministic runtime CI and PR documentation updates
 ```
 

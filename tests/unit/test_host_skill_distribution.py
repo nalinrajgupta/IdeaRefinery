@@ -359,3 +359,27 @@ def test_claude_code_plugin_documents_toggle_commands() -> None:
                 "disable-model-invocation: true",
             ),
         )
+
+
+def test_claude_reviewer_config_is_valid_and_claude_only() -> None:
+    import yaml
+    from jsonschema import Draft202012Validator
+    import json
+
+    config = yaml.safe_load(
+        read_repository_text("plugins", "idea-refinery", "companions", "claude-reviewer-config.yaml")
+    )
+    schema = json.loads(read_repository_text("refine-idea", "schemas", "config.schema.json"))
+    Draft202012Validator(schema).validate(config)
+    assert set(config["roles"]) == {"ceo", "product", "architect", "eval", "baseline"}
+    for role in config["roles"].values():
+        for model in [role["model"], *role.get("fallbacks", [])]:
+            assert model.startswith("claude-")
+
+
+def test_gstack_companion_installer_avoids_global_hooks() -> None:
+    script = read_repository_text("plugins", "idea-refinery", "companions", "install-gstack-plugin.sh")
+    assert script.startswith("#!/usr/bin/env bash\n")
+    for flag in ("--lab-mode", "--claude-install-root", "--no-destructive-guard", "--no-timeline-stop-hook", "--no-plan-tune-hooks"):
+        assert flag in script
+    assert "~/.claude/skills/gstack" not in script.replace("~/.claude/skills (always loaded)", "")
