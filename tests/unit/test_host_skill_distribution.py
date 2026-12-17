@@ -311,3 +311,51 @@ def test_legacy_host_skill_distributions_are_removed(tmp_path: Path) -> None:
     module.remove_legacy_distributions(tmp_path)
 
     assert not legacy.exists()
+
+
+def test_claude_code_plugin_skills_are_explicit_only_copies() -> None:
+    plugin_root = REPOSITORY_ROOT / "plugins" / "idea-refinery"
+    for skill_name in SKILLS:
+        canonical = read_repository_text(skill_name, "SKILL.md")
+        generated_root = plugin_root / "skills" / skill_name
+        generated = (generated_root / "SKILL.md").read_text(encoding="utf-8")
+
+        marker = f"<!-- Generated from {skill_name}/SKILL.md; do not edit this copy. -->\n"
+        flag = "disable-model-invocation: true\n"
+        frontmatter = generated[: generated.index("\n---\n", 4) + 5]
+        assert flag in frontmatter
+        assert canonical == generated.replace(marker, "").replace(flag, "", 1)
+        assert (generated_root / "references").is_dir()
+
+    assert (plugin_root / "skills" / "refine-idea" / "pyproject.toml").is_file()
+    assert (plugin_root / "skills" / "refine-idea" / "src" / "idea_refinery" / "cli.py").is_file()
+
+
+def test_claude_code_plugin_manifests_agree() -> None:
+    import json
+
+    plugin = json.loads(read_repository_text("plugins", "idea-refinery", ".claude-plugin", "plugin.json"))
+    marketplace = json.loads(read_repository_text(".claude-plugin", "marketplace.json"))
+
+    assert plugin["name"] == "idea-refinery"
+    entries = [entry for entry in marketplace["plugins"] if entry["name"] == plugin["name"]]
+    assert len(entries) == 1
+    assert entries[0]["source"] == "./plugins/idea-refinery"
+    assert entries[0].get("version", plugin["version"]) == plugin["version"]
+
+
+def test_claude_code_plugin_documents_toggle_commands() -> None:
+    for document in (read_repository_text("README.md"), read_repository_text("setup.md")):
+        claude = section(document, "## Claude Code plugin")
+        assert_contains_all(
+            claude,
+            (
+                "claude plugin marketplace add nalinrajgupta/IdeaRefinery",
+                "claude plugin install idea-refinery@idea-refinery",
+                "claude plugin disable idea-refinery@idea-refinery",
+                "claude plugin enable idea-refinery@idea-refinery",
+                "/idea-refinery:refine-idea <idea>",
+                "/idea-refinery:implement-refine-idea",
+                "disable-model-invocation: true",
+            ),
+        )

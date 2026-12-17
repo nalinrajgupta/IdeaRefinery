@@ -1,12 +1,13 @@
 # Host compatibility
 
-Idea Refinery ships the same full refinement and implementation workflows for Codex, GitHub Copilot, and Hermes. The canonical sources are `refine-idea/` and `implement-refine-idea/`; run `python3 tools/sync_host_skills.py` to regenerate the portable `.agents/skills/` distribution. Each generated folder bundles the deterministic runtime it needs (`pyproject.toml`, `src/`, `defaults/`, and `schemas/` for the full workflow), so a copied installation runs `uv run --project <copied-skill-directory> idea-refinery <command>` without a canonical checkout.
+Idea Refinery ships the same full refinement and implementation workflows for Codex, GitHub Copilot, Hermes, and Claude Code. The canonical sources are `refine-idea/` and `implement-refine-idea/`; run `python3 tools/sync_host_skills.py` to regenerate the portable `.agents/skills/` distribution and the Claude Code plugin skills under `plugins/idea-refinery/skills/`. Each generated folder bundles the deterministic runtime it needs (`pyproject.toml`, `src/`, `defaults/`, and `schemas/` for the full workflow), so a copied installation runs `uv run --project <copied-skill-directory> idea-refinery <command>` without a canonical checkout.
 
 | Host | Discovery / install | Invocation | Spec Kit setup |
 | --- | --- | --- | --- |
 | Codex | Symlink canonical folders into `~/.codex/skills/` | `$refine-idea`, then `$implement-refine-idea` | `specify init --here --integration codex --integration-options="--skills"` |
 | GitHub Copilot | Commit `.agents/skills/refine-idea` and `.agents/skills/implement-refine-idea` to the project, or copy both generated folders to `~/.copilot/skills/` | `/refine-idea`, then `/implement-refine-idea` | `specify init --here --integration copilot` |
 | Hermes | Configure `.agents/skills/` as an external skill source, or copy each generated folder to `~/.hermes/skills/` | Invoke the matching slash skill | Preserve an existing integration; otherwise use `specify init --here --integration generic --integration-options="--commands-dir .agents/commands/"` |
+| Claude Code | `claude plugin marketplace add nalinrajgupta/IdeaRefinery`, then `claude plugin install idea-refinery@idea-refinery`; toggle with `claude plugin enable` / `disable` | `/idea-refinery:refine-idea`, then `/idea-refinery:implement-refine-idea` (never invoked implicitly) | Preserve an existing integration; otherwise use `specify init --here --integration claude` |
 
 Complete failure-safe personal installation, update, removal, refresh, and precedence commands are in the [setup guide](../setup.md).
 

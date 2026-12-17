@@ -1,6 +1,6 @@
 # Setup and Tryout
 
-This guide covers GitHub Copilot and Codex installation, invocation, update, removal, and troubleshooting. Hermes users should start with [host compatibility](docs/host-compatibility.md).
+This guide covers GitHub Copilot, Codex, and Claude Code installation, invocation, update, removal, and troubleshooting. Hermes users should start with [host compatibility](docs/host-compatibility.md).
 
 ## Choose a setup mode
 
@@ -10,12 +10,13 @@ This guide covers GitHub Copilot and Codex installation, invocation, update, rem
 | GitHub Copilot | Personal copied skills | Reuse across repositories | `~/.copilot/skills/refine-idea`, `~/.copilot/skills/implement-refine-idea` |
 | Codex | Direct-file session | Testing one checkout or branch | No registration |
 | Codex | Global symlink | Reuse across repositories | `~/.codex/skills/refine-idea`, `~/.codex/skills/implement-refine-idea` |
+| Claude Code | Plugin from this repository's marketplace | Reuse across repositories, toggled on only when needed | `idea-refinery@idea-refinery` in Claude Code's plugin cache |
 
 ## Prerequisites
 
 You need:
 
-- GitHub Copilot CLI or Codex;
+- GitHub Copilot CLI, Codex, or Claude Code;
 - an absolute path to this repository checkout;
 - the `specify` CLI for full refinement;
 - Python and `uv` only for deterministic repository validation.
@@ -349,6 +350,52 @@ The workflow should:
 3. Ask before initialization or other required mutations.
 4. Produce `spec.md`, `plan.md`, `tasks.md`, and `refinery-state.md` under the active feature directory.
 5. Finish with a readiness verdict.
+
+## Claude Code plugin
+
+Claude Code uses the plugin in `plugins/idea-refinery/`, published through this repository's marketplace (`.claude-plugin/marketplace.json`). The plugin can be disabled and enabled with one command, so the skills stay out of your sessions until you want them.
+
+Install it, then disable it so it is off by default:
+
+```bash
+claude plugin marketplace add nalinrajgupta/IdeaRefinery
+claude plugin install idea-refinery@idea-refinery
+claude plugin disable idea-refinery@idea-refinery
+```
+
+Turn it on when you need it, and off again when you are done:
+
+```bash
+claude plugin enable idea-refinery@idea-refinery
+claude plugin disable idea-refinery@idea-refinery
+```
+
+The same commands work inside Claude Code as `/plugin marketplace add ...`, `/plugin install ...`, and so on, and the `/plugin` menu toggles the plugin from its **Installed** tab. Run `/reload-plugins` or start a new session after a toggle. Add `--scope project` to `install`, `enable`, or `disable` to record the choice in the project's `.claude/settings.json` instead of your user settings.
+
+With the plugin enabled, invoke:
+
+```text
+/idea-refinery:refine-idea <idea>
+```
+
+After the workflow returns `READY FOR IMPLEMENTATION`, authorize implementation separately:
+
+```text
+/idea-refinery:implement-refine-idea
+```
+
+The plugin skills set `disable-model-invocation: true`: Claude never loads them on its own, even while the plugin is enabled.
+
+Update, check, or remove the installation:
+
+```bash
+claude plugin marketplace update idea-refinery
+claude plugin update idea-refinery@idea-refinery
+claude plugin list
+claude plugin uninstall idea-refinery@idea-refinery
+```
+
+To test a local checkout or branch, add the checkout path as the marketplace: `claude plugin marketplace add /absolute/path/to/IdeaRefinery`. After editing a canonical skill, run `python3 tools/sync_host_skills.py` to regenerate `plugins/idea-refinery/skills/`, then `claude plugin validate plugins/idea-refinery`.
 
 ## Try `$implement-refine-idea` without global installation
 
