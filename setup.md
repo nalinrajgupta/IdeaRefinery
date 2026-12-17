@@ -1,6 +1,6 @@
 # Setup and Tryout
 
-This guide covers GitHub Copilot and Codex installation, invocation, update, removal, and troubleshooting. Hermes users should start with [host compatibility](docs/host-compatibility.md).
+This guide covers GitHub Copilot, Codex, and Claude Code installation, invocation, update, removal, and troubleshooting. Hermes users should start with [host compatibility](docs/host-compatibility.md).
 
 ## Choose a setup mode
 
@@ -10,12 +10,13 @@ This guide covers GitHub Copilot and Codex installation, invocation, update, rem
 | GitHub Copilot | Personal copied skills | Reuse across repositories | `~/.copilot/skills/refine-idea`, `~/.copilot/skills/implement-refine-idea` |
 | Codex | Direct-file session | Testing one checkout or branch | No registration |
 | Codex | Global symlink | Reuse across repositories | `~/.codex/skills/refine-idea`, `~/.codex/skills/implement-refine-idea` |
+| Claude Code | Plugin from this repository's marketplace | Reuse across repositories, toggled on only when needed | `idea-refinery@idea-refinery` in Claude Code's plugin cache |
 
 ## Prerequisites
 
 You need:
 
-- GitHub Copilot CLI or Codex;
+- GitHub Copilot CLI, Codex, or Claude Code;
 - an absolute path to this repository checkout;
 - the `specify` CLI for full refinement;
 - Python and `uv` only for deterministic repository validation.
@@ -350,6 +351,83 @@ The workflow should:
 4. Produce `spec.md`, `plan.md`, `tasks.md`, and `refinery-state.md` under the active feature directory.
 5. Finish with a readiness verdict.
 
+## Claude Code plugin
+
+Claude Code uses the plugin in `plugins/idea-refinery/`, published through this repository's marketplace (`.claude-plugin/marketplace.json`). The plugin can be disabled and enabled with one command, so the skills stay out of your sessions until you want them.
+
+Install it, then disable it so it is off by default:
+
+```bash
+claude plugin marketplace add nalinrajgupta/IdeaRefinery
+claude plugin install idea-refinery@idea-refinery
+claude plugin disable idea-refinery@idea-refinery
+```
+
+Turn it on when you need it, and off again when you are done:
+
+```bash
+claude plugin enable idea-refinery@idea-refinery
+claude plugin disable idea-refinery@idea-refinery
+```
+
+The same commands work inside Claude Code as `/plugin marketplace add ...`, `/plugin install ...`, and so on, and the `/plugin` menu toggles the plugin from its **Installed** tab. Run `/reload-plugins` or start a new session after a toggle. Add `--scope project` to `install`, `enable`, or `disable` to record the choice in the project's `.claude/settings.json` instead of your user settings.
+
+With the plugin enabled, invoke:
+
+```text
+/idea-refinery:refine-idea <idea>
+```
+
+After the workflow returns `READY FOR IMPLEMENTATION`, authorize implementation separately:
+
+```text
+/idea-refinery:implement-refine-idea
+```
+
+The plugin skills set `disable-model-invocation: true`: Claude never loads them on its own, even while the plugin is enabled.
+
+Update, check, or remove the installation:
+
+```bash
+claude plugin marketplace update idea-refinery
+claude plugin update idea-refinery@idea-refinery
+claude plugin list
+claude plugin uninstall idea-refinery@idea-refinery
+```
+
+To test an unmerged branch, add the marketplace with a `#branch` suffix, such as `claude plugin marketplace add nalinrajgupta/IdeaRefinery#my-branch`; without the suffix Claude Code reads the default branch and reports that `.claude-plugin/marketplace.json` is missing. To test a local checkout, add its path instead: `claude plugin marketplace add /absolute/path/to/IdeaRefinery`. After editing a canonical skill, run `python3 tools/sync_host_skills.py` to regenerate `plugins/idea-refinery/skills/`, then `claude plugin validate plugins/idea-refinery`.
+
+### Claude Code companion skills and reviewer models
+
+`refine-idea` runs best with its companion skills available natively: Superpowers `brainstorming` (Stage 1), gstack `plan-ceo-review` and `plan-eng-review` (Stage 2), and Spec Kit. Without them it records `composition: local-fallback`. Install both companions as plugins so they toggle like Idea Refinery:
+
+```bash
+# Superpowers, from Anthropic's official marketplace
+claude plugin install superpowers@claude-plugins-official
+
+# gstack, as an isolated local plugin (needs git and Bun 1.3.3+; e.g. `brew install bun`)
+bash ~/.claude/plugins/cache/idea-refinery/idea-refinery/*/companions/install-gstack-plugin.sh
+```
+
+From a checkout, run `plugins/idea-refinery/companions/install-gstack-plugin.sh` instead. gstack's own `./setup` links skills into `~/.claude/skills`, where they always load, and registers hooks in `~/.claude/settings.json`. The script instead installs gstack under `~/.local/share/gstack-plugin` (change it with `--root`) using gstack's `--lab-mode --claude-install-root`, registers no hooks, and wraps the generated skills in a local marketplace as `gstack@gstack-local`. Toggle it with `claude plugin enable|disable gstack@gstack-local`. Refresh it with `install-gstack-plugin.sh --update`, not `/gstack-upgrade`, which assumes the default location.
+
+The bundled reviewer roles name `gpt-5.x` models that a Claude Code session cannot select. Copy the Claude roster into each target repository:
+
+```bash
+mkdir -p .idea-refinery
+cp ~/.claude/plugins/cache/idea-refinery/idea-refinery/*/companions/claude-reviewer-config.yaml .idea-refinery/config.yaml
+```
+
+| Role | Model | Effort | Fallback |
+| --- | --- | --- | --- |
+| CEO | `claude-opus-5-5` | high | `claude-sonnet-5-5` |
+| Product | `claude-sonnet-5-5` | high | `claude-opus-5-5` |
+| Architect | `claude-fable-5-2` | max | `claude-opus-5-5` |
+| Eval | `claude-sonnet-5-5` | medium | `claude-haiku-5-5` |
+| Baseline | `claude-haiku-5-5` | medium | none |
+
+Different models per role keep the three reviews independent. Edit the file to match the models your account offers; `uv run --project refine-idea idea-refinery resolve-config --session-roster <roster.json> --repo-config .idea-refinery/config.yaml` reports each role as `validated` or as a fallback.
+
 ## Try `$implement-refine-idea` without global installation
 
 Use a target repository whose active feature came from Idea Refinery and is ready:
@@ -462,7 +540,7 @@ The request should name one normalized protected output path or validator prereq
 
 ### Preferred Superpowers skills are unavailable
 
-This changes composition, not required behavior. The workflow records `composition: local-fallback` and applies the same evidence gates locally.
+This changes composition, not required behavior. The workflow records `composition: local-fallback` and applies the same evidence gates locally. On Claude Code, install the companions as described in [Claude Code companion skills and reviewer models](#claude-code-companion-skills-and-reviewer-models).
 
 ## Related documentation
 
