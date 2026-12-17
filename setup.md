@@ -395,7 +395,7 @@ claude plugin list
 claude plugin uninstall idea-refinery@idea-refinery
 ```
 
-To test a local checkout or branch, add the checkout path as the marketplace: `claude plugin marketplace add /absolute/path/to/IdeaRefinery`. After editing a canonical skill, run `python3 tools/sync_host_skills.py` to regenerate `plugins/idea-refinery/skills/`, then `claude plugin validate plugins/idea-refinery`.
+To test an unmerged branch, add the marketplace with a `#branch` suffix, such as `claude plugin marketplace add nalinrajgupta/IdeaRefinery#my-branch`; without the suffix Claude Code reads the default branch and reports that `.claude-plugin/marketplace.json` is missing. To test a local checkout, add its path instead: `claude plugin marketplace add /absolute/path/to/IdeaRefinery`. After editing a canonical skill, run `python3 tools/sync_host_skills.py` to regenerate `plugins/idea-refinery/skills/`, then `claude plugin validate plugins/idea-refinery`.
 
 ## Try `$implement-refine-idea` without global installation
 
