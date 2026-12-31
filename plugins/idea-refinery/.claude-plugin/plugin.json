@@ -1,0 +1,11 @@
+{
+  "name": "idea-refinery",
+  "version": "0.1.0",
+  "description": "Explicit-only Idea Refinery workflows for Claude Code: refine-idea turns a rough idea into an implementation-ready Spec Kit spec, plan, and tasks; implement-refine-idea executes a ready feature with test-driven, independently reviewed task waves.",
+  "author": {
+    "name": "nalinrajgupta"
+  },
+  "homepage": "https://github.com/nalinrajgupta/IdeaRefinery",
+  "repository": "https://github.com/nalinrajgupta/IdeaRefinery",
+  "keywords": ["spec-kit", "specification", "planning", "tdd", "workflow"]
+}

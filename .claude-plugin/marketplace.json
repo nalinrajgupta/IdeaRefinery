@@ -1,0 +1,18 @@
+{
+  "name": "idea-refinery",
+  "owner": {
+    "name": "nalinrajgupta"
+  },
+  "metadata": {
+    "description": "Claude Code marketplace for the Idea Refinery plugin."
+  },
+  "plugins": [
+    {
+      "name": "idea-refinery",
+      "source": "./plugins/idea-refinery",
+      "description": "Explicit-only refine-idea and implement-refine-idea workflows. Install, then enable or disable with /plugin.",
+      "version": "0.1.0",
+      "category": "productivity"
+    }
+  ]
+}

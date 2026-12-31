@@ -17,12 +17,15 @@ IdeaRefinery/
 ├── .agents/skills/speckit-*/       # repository-local Spec Kit skills
 ├── .agents/skills/refine-idea/     # generated refinement distribution
 ├── .agents/skills/implement-refine-idea/ # generated implementation distribution
+├── .claude-plugin/marketplace.json # Claude Code marketplace listing the plugin
+├── plugins/idea-refinery/          # Claude Code plugin (manifest + generated skills)
+│   └── companions/                 # gstack plugin installer + Claude reviewer config
 └── .github/workflows/              # deterministic runtime CI and PR documentation updates
 ```
 
 The two skill folders are intentionally separate. `refine-idea/` owns refinement and stops at an implementation-ready handoff. `implement-refine-idea/` consumes that handoff and has separate authority to edit application code and tests.
 
-`tools/sync_host_skills.py` generates `.agents/skills/refine-idea` and `.agents/skills/implement-refine-idea` from the canonical folders and copies their required references. GitHub Copilot discovers this standard project-skill location; Hermes can use it as an external source or receive a copy under its skill home. See [host compatibility](docs/host-compatibility.md).
+`tools/sync_host_skills.py` generates `.agents/skills/refine-idea` and `.agents/skills/implement-refine-idea` from the canonical folders and copies their required references. It also generates `plugins/idea-refinery/skills/` for the Claude Code plugin, adding `disable-model-invocation: true` to each skill's frontmatter. GitHub Copilot discovers this standard project-skill location; Hermes can use it as an external source or receive a copy under its skill home. See [host compatibility](docs/host-compatibility.md).
 
 `.idea-refinery/config.yaml` is optional and may exist in a target repository even when it is absent from this checkout. Its role assignments override bundled defaults but remain below invocation-level overrides.
 
